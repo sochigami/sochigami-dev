@@ -191,6 +191,14 @@
         margin: 0;
       }
 
+      .pshadow {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .scene svg {
+        touch-action: pan-y; /* vertical page scroll still works on phones */
+      }
+
       /* ── Scene motion: transforms only, so it stays smooth on phones ── */
       .sun,
       .halo {
@@ -391,6 +399,13 @@
             <clipPath id="arch">
               <path class="cut" d="M46 1000V585A540 540 0 0 1 1126 585V1000Z" />
             </clipPath>
+            <radialGradient id="pshadow-fill">
+              <stop offset="0" stop-color="#2A2420" stop-opacity="0.3" />
+              <stop offset="0.55" stop-color="#2A2420" stop-opacity="0.16" />
+              <stop offset="1" stop-color="#2A2420" stop-opacity="0" />
+            </radialGradient>
+            <clipPath id="sand-back"><use href="#hill-a" /><use href="#hill-b" /></clipPath>
+            <clipPath id="sand-front"><use href="#hill-c" /></clipPath>
             <g id="crane">
               <g class="wing-up">
                 <polygon class="cut" data-step="3" data-amp="0.9" points="-70,-90 16,-7 -42,12" fill="#F4E6CC" />
@@ -421,18 +436,25 @@
             </g>
 
             <g class="drift-back">
-              <path class="cut" d="M-20 690C80 600 200 555 300 556C400 557 480 600 560 680V1010H-20Z" fill="#F29FB2" />
+              <path id="hill-a" class="cut" d="M-20 690C80 600 200 555 300 556C400 557 480 600 560 680V1010H-20Z" fill="#F29FB2" />
               <polygon class="cut" points="437,598 500,645 460,700 276,710" fill="#BA7D89" />
-              <path class="cut" d="M420 760C520 610 700 480 880 475C980 472 1080 505 1230 570V1010H420Z" fill="#F29FB2" />
+              <path id="hill-b" class="cut" d="M420 760C520 610 700 480 880 475C980 472 1080 505 1230 570V1010H420Z" fill="#F29FB2" />
               <polygon class="cut" points="1045,512 1230,570 1230,745 672,760" fill="#BA7D89" />
+              <g clip-path="url(#sand-back)">
+                <ellipse class="pshadow" cx="-999" cy="-999" rx="62" ry="40" fill="url(#pshadow-fill)" />
+              </g>
             </g>
             <g class="drift-front">
               <path
+                id="hill-c"
                 class="cut"
                 d="M-20 1010V900C150 860 300 790 460 735C620 690 800 680 930 684C1030 688 1110 720 1230 770V1010Z"
                 fill="#F29FB2"
               />
               <polygon class="cut" points="352,856 237,1010 -20,1010 -20,995" fill="#BA7D89" />
+              <g clip-path="url(#sand-front)">
+                <ellipse class="pshadow" cx="-999" cy="-999" rx="62" ry="40" fill="url(#pshadow-fill)" />
+              </g>
             </g>
           </g>
 
@@ -500,6 +522,53 @@
           if (cls) path.setAttribute('class', cls);
           el.replaceWith(path);
         });
+      })();
+
+      // Pointer shadow: light falls from the left (brand kit), so the shadow
+      // lands a little right of and below the pointer, only on the Sand hills.
+      (function () {
+        var svg = document.querySelector('.scene svg');
+        if (!svg || !window.DOMPoint) return;
+        var shadows = Array.prototype.slice.call(svg.querySelectorAll('.pshadow'));
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var OFFSET_X = 38, OFFSET_Y = 26; // in scene units
+        var target = null, cur = null, vis = 0, want = 0, raf = 0;
+
+        function move(e) {
+          target = { x: e.clientX, y: e.clientY };
+          if (!cur) cur = { x: target.x, y: target.y };
+          want = 1;
+          kick();
+        }
+        function leave() {
+          want = 0;
+          kick();
+        }
+        function kick() {
+          if (!raf) raf = requestAnimationFrame(tick);
+        }
+        function tick() {
+          raf = 0;
+          var k = reduce ? 1 : 0.16;
+          cur.x += (target.x - cur.x) * k;
+          cur.y += (target.y - cur.y) * k;
+          vis += (want - vis) * (reduce ? 1 : 0.12);
+          shadows.forEach(function (el) {
+            var m = el.parentNode.getScreenCTM();
+            if (!m) return;
+            var p = new DOMPoint(cur.x, cur.y).matrixTransform(m.inverse());
+            el.setAttribute('cx', (p.x + OFFSET_X).toFixed(1));
+            el.setAttribute('cy', (p.y + OFFSET_Y).toFixed(1));
+            el.style.opacity = vis.toFixed(3);
+          });
+          // keep following while visible, since the hills drift under it
+          if (want || vis > 0.01) kick();
+          else shadows.forEach(function (el) { el.style.opacity = 0; });
+        }
+        svg.addEventListener('pointermove', move);
+        svg.addEventListener('pointerdown', move);
+        svg.addEventListener('pointerleave', leave);
+        svg.addEventListener('pointercancel', leave);
       })();
     </script>
   </body>
