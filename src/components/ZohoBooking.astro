@@ -1,0 +1,79 @@
+---
+/**
+ * Embeds a Zoho Bookings page.
+ *
+ * The calendar loads only when the visitor asks for it, so Zoho's
+ * scripts and cookies don't load for everyone who opens the page
+ * (better for privacy and speed). A plain link always works as a fallback,
+ * including without JavaScript.
+ */
+import { booking, zohoBookingUrl } from '../config/booking';
+import { href } from '../lib/paths';
+
+interface Props {
+  /** Zoho Bookings URL for a service or event. Falls back to the main booking page. */
+  url?: string;
+  /** Accessible name for the calendar, e.g. "Book an individual session". */
+  title: string;
+  /** Shown when nothing is bookable yet. */
+  closedText?: string;
+}
+
+const { url, title, closedText = 'Booking opens soon.' } = Astro.props;
+const src = zohoBookingUrl(url) ?? zohoBookingUrl(booking.pageUrl);
+---
+
+{
+  src ? (
+    <div class="zoho-booking" data-zoho-booking data-src={src} data-title={title}>
+      <p class="zoho-booking__note">
+        Bookings are handled by Zoho Bookings. Opening the calendar loads it from Zoho. Read our{' '}
+        <a href={href('privacy/')}>privacy notice</a>.
+      </p>
+      <button type="button" class="zoho-booking__open" data-zoho-open hidden>
+        Show booking calendar
+      </button>
+      <div class="zoho-booking__frame" data-zoho-frame style={`--h:${booking.embedHeight}px`} />
+      <p class="zoho-booking__fallback">
+        <a href={src} target="_blank" rel="noopener noreferrer">
+          Open the booking page in a new tab
+        </a>
+      </p>
+    </div>
+  ) : (
+    <p class="zoho-booking zoho-booking--closed">{closedText}</p>
+  )
+}
+
+<script>
+  // Progressive enhancement: show the button only when JS runs,
+  // then load the iframe on click.
+  for (const root of document.querySelectorAll<HTMLElement>('[data-zoho-booking]')) {
+    const btn = root.querySelector<HTMLButtonElement>('[data-zoho-open]');
+    const slot = root.querySelector<HTMLElement>('[data-zoho-frame]');
+    if (!btn || !slot) continue;
+    btn.hidden = false;
+    btn.addEventListener('click', () => {
+      const frame = document.createElement('iframe');
+      frame.src = root.dataset.src!;
+      frame.title = root.dataset.title!;
+      frame.loading = 'lazy';
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      frame.allow = 'payment';
+      slot.replaceChildren(frame);
+      btn.remove();
+      frame.focus();
+    });
+  }
+</script>
+
+<style>
+  .zoho-booking__frame:empty {
+    display: none;
+  }
+  .zoho-booking__frame :global(iframe) {
+    width: 100%;
+    height: var(--h);
+    border: 0;
+  }
+</style>

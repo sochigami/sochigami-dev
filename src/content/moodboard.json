@@ -1,0 +1,6 @@
+[
+  { "id": "everyone-belongs", "kind": "quote", "text": "Everyone belongs.", "colour": "sand" },
+  { "id": "sky", "kind": "swatch", "colour": "sky", "text": "Sky" },
+  { "id": "paper-planes", "kind": "quote", "text": "We fold stereotypes into paper planes.", "colour": "kraft" },
+  { "id": "sun", "kind": "swatch", "colour": "sun", "text": "Sun" }
+]

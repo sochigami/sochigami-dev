@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getEvents } from '../../lib/content';
+import { formatEventWhen, formatINR } from '../../lib/format';
+import { href } from '../../lib/paths';
+const { upcoming, past } = await getEvents();
+---
+<Base title="Events">
+  <h1>Events</h1>
+  <h2>Coming up</h2>
+  {upcoming.length === 0 && <p>Nothing scheduled yet. Check back soon.</p>}
+  <ul>
+    {upcoming.map((e) => (
+      <li>
+        <a href={href(`events/${e.id}/`)}>{e.data.title}</a> · {formatEventWhen(e.data.start, e.data.end)} · {formatINR(e.data.priceINR)}
+      </li>
+    ))}
+  </ul>
+  {past.length > 0 && (
+    <>
+      <h2>Past events</h2>
+      <ul>{past.map((e) => <li><a href={href(`events/${e.id}/`)}>{e.data.title}</a></li>)}</ul>
+    </>
+  )}
+</Base>

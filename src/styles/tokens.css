@@ -1,0 +1,38 @@
+/* sochigami brand tokens — Brand Kit 2026 (palette revised 18 Dec 2026).
+   Text on colour is always Cocoa. A colour never sits on its own colour.
+   Left-facing folds take the colour, right-facing folds take its -shade. */
+:root {
+  /* Lead */
+  --sky: #3fa0f0;
+  --sky-shade: #397db6;
+  --sand: #f29fb2;
+  --sand-shade: #ba7d89;
+  /* Accent */
+  --sun: #f7c531;
+  --sun-shade: #be982c;
+  --moss: #3fae6a;
+  --moss-shade: #398755;
+  /* Ground and text */
+  --kraft: #f4e6cc;
+  --kraft-shade: #dac4a0;
+  --cocoa: #2a2420;
+
+  --ground: var(--kraft);
+  --ink: var(--cocoa);
+
+  /* Type (fonts self-hosted in the frontend phase) */
+  --font-heading: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-body: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --lh-heading: 1.1;
+  --lh-body: 1.5;
+
+  /* Motion: slow and eased; folds become fades when reduced */
+  --ease-fold: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-fold: 550ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fold: 1ms;
+  }
+}

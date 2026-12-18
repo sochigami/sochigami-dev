@@ -1,0 +1,23 @@
+[
+  {
+    "id": "first-conversation",
+    "title": "First conversation",
+    "summary": "A relaxed first meeting to talk about what brings you here and whether we are a good fit. No pressure to continue.",
+    "minutes": 30,
+    "feeINR": 0,
+    "mode": "online",
+    "zohoUrl": "",
+    "order": 1
+  },
+  {
+    "id": "individual-session",
+    "title": "Individual session",
+    "summary": "A one-to-one session at your pace.",
+    "minutes": 50,
+    "feeINR": 1500,
+    "feeNote": "[Example fee. Replace with the real fee and any sliding-scale note.]",
+    "mode": "online-or-in-person",
+    "zohoUrl": "",
+    "order": 2
+  }
+]

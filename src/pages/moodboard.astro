@@ -1,0 +1,19 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { getMoodboard } from '../lib/content';
+const pieces = await getMoodboard();
+---
+<Base title="Moodboard">
+  <h1>Non-conforming is a perfectly good shape.</h1>
+  <ul>
+    {pieces.map((p) => (
+      <li data-colour={p.data.colour}>
+        {p.data.kind === 'image' && p.data.image && <Image src={p.data.image} alt={p.data.alt ?? ''} width={480} />}
+        {p.data.text && <p>{p.data.text}</p>}
+        {p.data.caption && <p>{p.data.caption}</p>}
+        {p.data.credit && <p>Credit: {p.data.credit}</p>}
+      </li>
+    ))}
+  </ul>
+</Base>

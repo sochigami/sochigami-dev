@@ -1,0 +1,33 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ZohoBooking from '../../components/ZohoBooking.astro';
+import { getEvents, type EventEntry } from '../../lib/content';
+import { formatEventWhen, formatINR } from '../../lib/format';
+import { href } from '../../lib/paths';
+
+export const getStaticPaths = (async () => {
+  const { all } = await getEvents();
+  return all.map((event) => ({ params: { slug: event.id }, props: { event } }));
+}) satisfies GetStaticPaths;
+
+const { event } = Astro.props as { event: EventEntry };
+const d = event.data;
+const { Content } = await render(event);
+const isPast = d.end < new Date();
+---
+<Base title={d.title} description={d.summary}>
+  <h1>{d.title}</h1>
+  <p>{formatEventWhen(d.start, d.end)}</p>
+  <p>{d.mode === 'online' ? 'Online' : d.venue} · {formatINR(d.priceINR)}</p>
+  <p>For: {d.forWhom}</p>
+  {d.accessibility && <p>Access: {d.accessibility}</p>}
+  <Content />
+  {!isPast && (
+    <>
+      <p><a href={href(`events/${event.id}.ics`)} download>Add to calendar</a></p>
+      <ZohoBooking url={d.zohoUrl} title={`Register: ${d.title}`} closedText="Registration opens soon." />
+    </>
+  )}
+</Base>

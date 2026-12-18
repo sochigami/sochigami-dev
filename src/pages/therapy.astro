@@ -1,0 +1,35 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ZohoBooking from '../components/ZohoBooking.astro';
+import { getSessions, getTherapists } from '../lib/content';
+import { formatINR } from '../lib/format';
+const sessions = await getSessions();
+const therapists = await Promise.all(
+  (await getTherapists()).map(async (t) => ({ t, Content: (await render(t)).Content })),
+);
+const modeText = { online: 'Online', 'in-person': 'In person', 'online-or-in-person': 'Online or in person' };
+---
+<Base title="Therapy">
+  <h1>Therapy is a team sport.</h1>
+
+  <h2>Sessions</h2>
+  {sessions.map((s) => (
+    <section>
+      <h3>{s.data.title}</h3>
+      <p>{s.data.summary}</p>
+      <p>{s.data.minutes} minutes · {modeText[s.data.mode]} · {formatINR(s.data.feeINR)}</p>
+      {s.data.feeNote && <p>{s.data.feeNote}</p>}
+      <ZohoBooking url={s.data.zohoUrl} title={`Book: ${s.data.title}`} />
+    </section>
+  ))}
+
+  <h2>Who you'll meet</h2>
+  {therapists.map(({ t, Content }) => (
+    <section>
+      <h3>{t.data.name}{t.data.pronouns && ` (${t.data.pronouns})`}</h3>
+      <p>{t.data.role} · {t.data.languages.join(", ")}</p>
+      <Content />
+    </section>
+  ))}
+</Base>

@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import { getInspirations } from '../lib/content';
+const items = await getInspirations();
+const evidenceText = {
+  'well-researched': 'Well researched',
+  promising: 'Promising',
+  'personal-view': 'Personal view',
+  unsure: "We're unsure",
+};
+---
+<Base title="Inspirations">
+  <h1>Research first. Then play.</h1>
+  {items.map((i) => (
+    <article>
+      <h2>{i.data.title}</h2>
+      <p>{i.data.kind} · {i.data.topics.join(', ')} · {evidenceText[i.data.evidence]}</p>
+      <dl>
+        <dt>What is it?</dt><dd>{i.data.whatItIs}</dd>
+        <dt>What does it rest on?</dt><dd>{i.data.restsOn}</dd>
+        <dt>What we'd ask it</dt><dd>{i.data.wedAsk}</dd>
+      </dl>
+      <p>
+        {i.data.source.url ? <a href={i.data.source.url} rel="noopener noreferrer">{i.data.source.name}</a> : i.data.source.name}
+        {i.data.source.year && ` (${i.data.source.year})`}
+      </p>
+    </article>
+  ))}
+</Base>

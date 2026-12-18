@@ -1,0 +1,70 @@
+---
+/** Placeholder layout. The designed version comes in the frontend phase. */
+import '../styles/tokens.css';
+import { href } from '../lib/paths';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description = 'sochigami is a social-sciences lab making tools for therapy and personal development.' } =
+  Astro.props;
+const fullTitle = title === 'sochigami' ? title : `${title} · sochigami`;
+const nav = [
+  { path: 'therapy/', label: 'Therapy' },
+  { path: 'events/', label: 'Events' },
+  { path: 'inspirations/', label: 'Inspirations' },
+  { path: 'moodboard/', label: 'Moodboard' },
+];
+---
+
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+  </head>
+  <body>
+    <header>
+      <a href={href()}>sochigami</a>
+      <nav aria-label="Main">
+        <ul>{nav.map((n) => <li><a href={href(n.path)}>{n.label}</a></li>)}</ul>
+      </nav>
+    </header>
+    <main><slot /></main>
+    <footer>
+      <p>Everyone belongs.</p>
+      <p>
+        <a href={href('privacy/')}>Privacy</a>
+      </p>
+      <p>
+        Not for emergencies. If you need support right now, call Tele-MANAS on <a href="tel:14416">14416</a> or your
+        local emergency services.
+      </p>
+    </footer>
+  </body>
+</html>
+
+<style>
+  body {
+    margin: 0 auto;
+    max-width: 60rem;
+    padding: 1.5rem;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height: var(--lh-body);
+  }
+  a {
+    color: inherit;
+  }
+  nav ul {
+    display: flex;
+    gap: 1rem;
+    list-style: none;
+    padding: 0;
+  }
+</style>
