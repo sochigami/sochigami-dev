@@ -37,6 +37,20 @@ jobs:
           # From GitHub: the repo subpath now, the custom domain once it is set.
           SITE_URL: ${{ steps.pages.outputs.origin }}
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
+      # Until launch, publish only the "unfolding soon" holding page.
+      # The full site above is still checked and built on every push.
+      # To launch: repo Settings → Secrets and variables → Actions →
+      # Variables → New variable SITE_LIVE = true, then re-run this workflow.
+      - name: Publish holding page until launch
+        if: vars.SITE_LIVE != 'true'
+        run: |
+          mkdir _holding
+          cp dist/holding/index.html _holding/index.html
+          cp dist/holding/index.html _holding/404.html
+          cp -r dist/fonts dist/brand _holding/
+          rm -rf dist
+          mv _holding dist
+          ls -R dist
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

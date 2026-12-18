@@ -33,7 +33,13 @@ npm run dev
 
 Then open http://localhost:4321. Use `npm run check` for type checks and `npm run build` for a production build in `dist/`.
 
-## Going live (one time)
+## Holding page ("unfolding soon")
+
+Until launch, www.sochigami.com shows only the holding page in `public/holding/index.html` (for every address). The full site is still checked and built on every push, just not published. Preview both locally with `npm run dev`: the holding page is at http://localhost:4321/holding/index.html.
+
+**To launch the full site:** repo **Settings → Secrets and variables → Actions → Variables → New repository variable** `SITE_LIVE` = `true`, then re-run the "Deploy to GitHub Pages" workflow. Set it back to `false` (or delete it) to return to the holding page.
+
+## Going live (one time, already done)
 
 1. Push this folder to a GitHub repository.
 2. Repo **Settings → Pages → Source: GitHub Actions**.

@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>sochigami · unfolding soon</title>
+    <meta
+      name="description"
+      content="sochigami is a social-sciences lab making tools for therapy and personal development. Unfolding soon."
+    />
+    <meta name="theme-color" content="#F4E6CC" />
+    <link rel="canonical" href="https://www.sochigami.com/" />
+    <link rel="icon" type="image/svg+xml" href="/brand/svg/symbol_color_on-ink-sq.svg" />
+    <link rel="apple-touch-icon" href="/brand/png/symbol_color_on-ink-sq.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.sochigami.com/" />
+    <meta property="og:title" content="sochigami · unfolding soon" />
+    <meta
+      property="og:description"
+      content="A social-sciences lab making tools for therapy and personal development. Everyone belongs."
+    />
+    <meta property="og:image" content="https://www.sochigami.com/brand/png/lockup_inverted_on-kraft.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="/fonts/SochigamiDisplay-Color.otf" as="font" type="font/otf" crossorigin />
+    <link rel="preload" href="/fonts/AtkinsonHyperlegibleNext-Regular.ttf" as="font" type="font/ttf" crossorigin />
+    <style>
+      @font-face {
+        font-family: 'Sochigami Display';
+        src: url('/fonts/SochigamiDisplay-Color.otf') format('opentype');
+        font-display: block;
+      }
+      @font-face {
+        font-family: 'Atkinson Hyperlegible Next';
+        src: url('/fonts/AtkinsonHyperlegibleNext-Regular.ttf') format('truetype');
+        font-weight: 400;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Atkinson Hyperlegible Next';
+        src: url('/fonts/AtkinsonHyperlegibleNext-Bold.ttf') format('truetype');
+        font-weight: 700;
+        font-display: swap;
+      }
+
+      :root {
+        --sky: #3fa0f0;
+        --sand: #f29fb2;
+        --sand-shade: #ba7d89;
+        --sun: #f7c531;
+        --moss: #3fae6a;
+        --moss-shade: #398755;
+        --kraft: #f4e6cc;
+        --kraft-shade: #dac4a0;
+        --cocoa: #2a2420;
+        --breath: 10s; /* 4 s in, 6 s out */
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: var(--kraft);
+        color: var(--cocoa);
+      }
+      body {
+        font-family: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif;
+        font-size: clamp(1rem, 0.95rem + 0.25vw, 1.15rem);
+        line-height: 1.5;
+        min-height: 100svh;
+        display: flex;
+        flex-direction: column;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 0.2em;
+      }
+
+      .hold {
+        flex: 1;
+        width: min(72rem, 100%);
+        margin: 0 auto;
+        padding: clamp(1.25rem, 4vw, 3rem);
+        display: grid;
+        gap: clamp(1rem, 3vw, 2.5rem);
+        grid-template-areas: 'logo' 'scene' 'copy';
+        align-content: center;
+      }
+      @media (min-width: 900px) {
+        .hold {
+          grid-template-columns: 1fr 1fr;
+          grid-template-areas: 'logo scene' 'copy scene';
+          align-items: center;
+          column-gap: clamp(2rem, 5vw, 5rem);
+        }
+        .logo {
+          align-self: end;
+        }
+        .copy {
+          align-self: start;
+        }
+      }
+
+      /* Supplied lockup artwork, cropped to the artwork's own built-in clear space. */
+      .logo {
+        grid-area: logo;
+        margin: 0;
+        width: clamp(180px, 34vw, 340px);
+        aspect-ratio: 2554 / 1000;
+        overflow: hidden;
+      }
+      .logo img {
+        display: block;
+        width: 118%;
+        height: auto;
+        margin: -9.8% 0 0 -9%;
+      }
+
+      .copy {
+        grid-area: copy;
+        max-width: 34rem;
+      }
+      h1 {
+        margin: 0 0 0.6em;
+        font-family: 'Sochigami Display', 'Bricolage Grotesque', system-ui, sans-serif;
+        font-weight: 400;
+        font-size: clamp(2.75rem, 1.5rem + 5vw, 5.25rem);
+        line-height: 1.1;
+        letter-spacing: 0.01em;
+      }
+      .copy p {
+        margin: 0 0 1em;
+      }
+      .belong {
+        font-weight: 700;
+      }
+
+      .scene {
+        grid-area: scene;
+        margin: 0;
+        width: 100%;
+        max-width: 34rem;
+        justify-self: center;
+      }
+      .scene svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .breath {
+        position: relative;
+        height: 1.5em;
+        margin: 0.25rem 0 0;
+        text-align: center;
+        font-size: 0.95em;
+        letter-spacing: 0.02em;
+      }
+      .breath span {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+      }
+      .breath .in {
+        animation: cue-in var(--breath) ease-in-out infinite;
+      }
+      .breath .out {
+        animation: cue-out var(--breath) ease-in-out infinite;
+      }
+
+      footer {
+        width: min(72rem, 100%);
+        margin: 0 auto;
+        padding: 1rem clamp(1.25rem, 4vw, 3rem) 1.5rem;
+        font-size: 0.9em;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 2rem;
+        justify-content: space-between;
+      }
+      footer p {
+        margin: 0;
+      }
+
+      /* ── Scene motion: transforms only, so it stays smooth on phones ── */
+      .sun,
+      .halo {
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      .sun {
+        animation: breathe var(--breath) ease-in-out infinite;
+      }
+      .halo {
+        animation: halo var(--breath) ease-in-out infinite;
+      }
+      .fly {
+        animation: fly 46s linear infinite;
+        animation-delay: -16.4s; /* start where the crane sits in the artwork */
+      }
+      .fly.far {
+        animation-duration: 74s;
+        animation-delay: -52s;
+      }
+      .bob {
+        animation: bob 5.5s ease-in-out infinite alternate;
+      }
+      .far .bob {
+        animation-duration: 7s;
+      }
+      .wing-up,
+      .wing-down {
+        transform-box: fill-box;
+      }
+      .wing-up {
+        transform-origin: 85% 95%;
+        animation: flap-up 2.6s ease-in-out infinite alternate;
+      }
+      .wing-down {
+        transform-origin: 90% 10%;
+        animation: flap-down 2.6s ease-in-out infinite alternate;
+      }
+      .drift-back {
+        animation: drift 19s ease-in-out infinite alternate;
+      }
+      .drift-front {
+        animation: drift 15s ease-in-out infinite alternate-reverse;
+      }
+      .plant {
+        transform-box: fill-box;
+        transform-origin: 50% 100%;
+        animation: sway 7s ease-in-out infinite alternate;
+      }
+
+      @keyframes breathe {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        40% {
+          transform: scale(1.1);
+        }
+      }
+      @keyframes halo {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 0;
+        }
+        40% {
+          transform: scale(1.55);
+          opacity: 0.28;
+        }
+      }
+      @keyframes cue-in {
+        0%,
+        42%,
+        100% {
+          opacity: 0;
+        }
+        8%,
+        34% {
+          opacity: 1;
+        }
+      }
+      @keyframes cue-out {
+        0%,
+        40%,
+        100% {
+          opacity: 0;
+        }
+        50%,
+        90% {
+          opacity: 1;
+        }
+      }
+      @keyframes fly {
+        from {
+          transform: translateX(-560px);
+        }
+        to {
+          transform: translateX(860px);
+        }
+      }
+      @keyframes bob {
+        from {
+          transform: translateY(-10px);
+        }
+        to {
+          transform: translateY(12px);
+        }
+      }
+      @keyframes flap-up {
+        from {
+          transform: rotate(-6deg);
+        }
+        to {
+          transform: rotate(9deg) scaleY(0.9);
+        }
+      }
+      @keyframes flap-down {
+        from {
+          transform: rotate(4deg);
+        }
+        to {
+          transform: rotate(-7deg);
+        }
+      }
+      @keyframes drift {
+        from {
+          transform: translateX(-10px);
+        }
+        to {
+          transform: translateX(10px);
+        }
+      }
+      @keyframes sway {
+        from {
+          transform: rotate(-2.5deg);
+        }
+        to {
+          transform: rotate(2.5deg);
+        }
+      }
+
+      /* Gentle unfold of the words on load */
+      .copy > * {
+        animation: unfold 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      }
+      .copy > :nth-child(2) {
+        animation-delay: 120ms;
+      }
+      .copy > :nth-child(3) {
+        animation-delay: 240ms;
+      }
+      .copy > :nth-child(4) {
+        animation-delay: 360ms;
+      }
+      @keyframes unfold {
+        from {
+          opacity: 0;
+          transform: translateY(0.6rem);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+        }
+        .breath .out {
+          display: none;
+        }
+        .breath .in {
+          opacity: 1;
+        }
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="hold">
+      <p class="logo">
+        <img src="/brand/png/lockup_inverted_tp.png" alt="sochigami" width="3014" height="1468" />
+      </p>
+
+      <figure class="scene" aria-hidden="true">
+        <svg viewBox="0 0 1208 1100" xmlns="http://www.w3.org/2000/svg" focusable="false">
+          <defs>
+            <clipPath id="arch">
+              <path class="cut" d="M46 1000V585A540 540 0 0 1 1126 585V1000Z" />
+            </clipPath>
+            <g id="crane">
+              <g class="wing-up">
+                <polygon class="cut" data-step="3" data-amp="0.9" points="-70,-90 16,-7 -42,12" fill="#F4E6CC" />
+              </g>
+              <polygon class="cut" data-step="3" data-amp="0.9" points="16,-7 50,-27 94,-19 46,-3 38,27" fill="#F4E6CC" />
+              <polygon class="cut" data-step="3" data-amp="0.9" points="-42,12 16,-7 38,27 -29,67" fill="#DAC4A0" />
+              <g class="wing-down">
+                <polygon class="cut" data-step="3" data-amp="0.9" points="-99,43 -42,12 -29,67" fill="#F4E6CC" />
+              </g>
+            </g>
+          </defs>
+
+          <g clip-path="url(#arch)">
+            <rect x="0" y="0" width="1208" height="1010" fill="#3FA0F0" />
+
+            <circle class="halo" cx="776" cy="256" r="68" fill="#F7C531" />
+            <circle class="sun cut" cx="776" cy="256" r="68" fill="#F7C531" />
+
+            <g class="fly far">
+              <g class="bob">
+                <use href="#crane" transform="translate(930 150) scale(0.5)" />
+              </g>
+            </g>
+            <g class="fly">
+              <g class="bob">
+                <use href="#crane" transform="translate(440 345)" />
+              </g>
+            </g>
+
+            <g class="drift-back">
+              <path class="cut" d="M-20 690C80 600 200 555 300 556C400 557 480 600 560 680V1010H-20Z" fill="#F29FB2" />
+              <polygon class="cut" points="437,598 500,645 460,700 276,710" fill="#BA7D89" />
+              <path class="cut" d="M420 760C520 610 700 480 880 475C980 472 1080 505 1230 570V1010H420Z" fill="#F29FB2" />
+              <polygon class="cut" points="1045,512 1230,570 1230,745 672,760" fill="#BA7D89" />
+            </g>
+            <g class="drift-front">
+              <path
+                class="cut"
+                d="M-20 1010V900C150 860 300 790 460 735C620 690 800 680 930 684C1030 688 1110 720 1230 770V1010Z"
+                fill="#F29FB2"
+              />
+              <polygon class="cut" points="352,856 237,1010 -20,1010 -20,995" fill="#BA7D89" />
+            </g>
+          </g>
+
+          <g class="plant">
+            <polygon class="cut" data-step="3" data-amp="0.8" points="880,925 826,822 838,815 893,912" fill="#398755" />
+            <polygon class="cut" data-step="3" data-amp="0.8" points="900,915 965,818 976,826 913,926" fill="#398755" />
+            <polygon class="cut" data-step="3" data-amp="0.8" points="887,926 898,780 908,926" fill="#398755" />
+            <circle class="cut" cx="826" cy="822" r="28" fill="#3FAE6A" />
+            <circle class="cut" cx="899" cy="755" r="30" fill="#3FAE6A" />
+            <circle class="cut" cx="972" cy="823" r="28" fill="#398755" />
+          </g>
+
+          <path class="cut" d="M497 1074C530 1020 600 975 670 975C720 975 750 990 770 1010L790 1074Z" fill="#3FAE6A" />
+          <polygon class="cut" points="685,977 770,1010 790,1074 585,1074" fill="#398755" />
+          <path class="cut" d="M680 1074C700 990 790 925 890 920C990 916 1060 990 1081 1074Z" fill="#3FAE6A" />
+          <polygon class="cut" points="985,944 1081,1074 828,1074" fill="#398755" />
+        </svg>
+        <p class="breath"><span class="in">breathe in</span><span class="out">and out</span></p>
+      </figure>
+
+      <div class="copy">
+        <h1>unfolding soon</h1>
+        <p>
+          sochigami is a social-sciences lab making tools for therapy and personal development. Grounded in research,
+          made to hold, fold and play with.
+        </p>
+        <p>We're taking our time with it. Breathe, and come back soon.</p>
+        <p class="belong">Everyone belongs.</p>
+      </div>
+    </main>
+
+    <footer>
+      <p>Need support right now? Call Tele-MANAS on <a href="tel:14416">14416</a>, free and open 24×7.</p>
+      <p>© 2026 sochigami</p>
+    </footer>
+
+    <script>
+      // Cut-paper edges: once, on load, trace each smooth shape and nudge its
+      // outline slightly, like scissors on paper. Without JS the shapes stay smooth.
+      (function () {
+        var seed = 7;
+        function rnd() {
+          seed = (seed * 16807) % 2147483647;
+          return seed / 2147483647;
+        }
+        var NS = 'http://www.w3.org/2000/svg';
+        var skip = { d: 1, points: 1, cx: 1, cy: 1, r: 1, class: 1, 'data-step': 1, 'data-amp': 1 };
+        document.querySelectorAll('.scene .cut').forEach(function (el) {
+          if (!el.getTotalLength) return;
+          var step = parseFloat(el.getAttribute('data-step')) || 6;
+          var amp = parseFloat(el.getAttribute('data-amp')) || 1.7;
+          var len = el.getTotalLength();
+          var n = Math.max(16, Math.round(len / step));
+          var d = '';
+          for (var i = 0; i < n; i++) {
+            var p = el.getPointAtLength((i * len) / n);
+            var x = p.x + (rnd() - 0.5) * 2 * amp;
+            var y = p.y + (rnd() - 0.5) * 2 * amp;
+            d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+          }
+          var path = document.createElementNS(NS, 'path');
+          path.setAttribute('d', d + 'Z');
+          for (var a = 0; a < el.attributes.length; a++) {
+            var at = el.attributes[a];
+            if (!skip[at.name]) path.setAttribute(at.name, at.value);
+          }
+          var cls = (el.getAttribute('class') || '').replace(/\bcut\b/, '').trim();
+          if (cls) path.setAttribute('class', cls);
+          el.replaceWith(path);
+        });
+      })();
+    </script>
+  </body>
+</html>
