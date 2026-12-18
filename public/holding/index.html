@@ -6,7 +6,7 @@
     <title>sochigami · unfolding soon</title>
     <meta
       name="description"
-      content="sochigami is a social-sciences lab making tools for therapy and personal development. Unfolding soon."
+      content="A social-sciences lab building safe experiences for mental health and identity, across psychology, play and tech. Unfolding soon."
     />
     <meta name="theme-color" content="#F4E6CC" />
     <link rel="canonical" href="https://www.sochigami.com/" />
@@ -17,16 +17,16 @@
     <meta property="og:title" content="sochigami · unfolding soon" />
     <meta
       property="og:description"
-      content="A social-sciences lab making tools for therapy and personal development. Everyone belongs."
+      content="A social-sciences lab building safe experiences for mental health and identity, across psychology, play and tech. Unfolding soon."
     />
     <meta property="og:image" content="https://www.sochigami.com/brand/png/lockup_inverted_on-kraft.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preload" href="/fonts/SochigamiDisplay-Color.otf" as="font" type="font/otf" crossorigin />
+    <link rel="preload" href="/fonts/SochigamiDisplay-Mono.otf" as="font" type="font/otf" crossorigin />
     <link rel="preload" href="/fonts/AtkinsonHyperlegibleNext-Regular.ttf" as="font" type="font/ttf" crossorigin />
     <style>
       @font-face {
-        font-family: 'Sochigami Display';
-        src: url('/fonts/SochigamiDisplay-Color.otf') format('opentype');
+        font-family: 'Sochigami Display Mono';
+        src: url('/fonts/SochigamiDisplay-Mono.otf') format('opentype');
         font-display: block;
       }
       @font-face {
@@ -121,14 +121,25 @@
       .copy {
         grid-area: copy;
         max-width: 34rem;
+        container-type: inline-size;
       }
       h1 {
         margin: 0 0 0.6em;
-        font-family: 'Sochigami Display', 'Bricolage Grotesque', system-ui, sans-serif;
+        font-family: 'Sochigami Display Mono', 'Bricolage Grotesque', system-ui, sans-serif;
         font-weight: 400;
-        font-size: clamp(2.75rem, 1.5rem + 5vw, 5.25rem);
+        /* one line, sized to its column so both words always fit side by side */
+        font-size: min(4.5rem, 12.5cqi);
         line-height: 1.1;
         letter-spacing: 0.01em;
+        color: var(--sky);
+        display: flex;
+        flex-wrap: nowrap;
+        column-gap: 0.5em; /* a little breathing space between the two words */
+        white-space: nowrap;
+      }
+      .lead {
+        font-weight: 700;
+        font-size: 1.15em;
       }
       .copy p {
         margin: 0 0 1em;
@@ -337,6 +348,9 @@
       .copy > :nth-child(4) {
         animation-delay: 360ms;
       }
+      .copy > :nth-child(5) {
+        animation-delay: 480ms;
+      }
       @keyframes unfold {
         from {
           opacity: 0;
@@ -443,13 +457,11 @@
       </figure>
 
       <div class="copy">
-        <h1>unfolding soon</h1>
-        <p>
-          sochigami is a social-sciences lab making tools for therapy and personal development. Grounded in research,
-          made to hold, fold and play with.
-        </p>
-        <p>We're taking our time with it. Breathe, and come back soon.</p>
-        <p class="belong">Everyone belongs.</p>
+        <h1><span>unfolding</span> <span>soon</span></h1>
+        <p class="lead">A social-sciences lab.</p>
+        <p>Building safe experiences for mental health and identity – across psychology, play and tech.</p>
+        <p>We're taking our time with it…</p>
+        <p class="belong">Everybody belongs.</p>
       </div>
     </main>
 
