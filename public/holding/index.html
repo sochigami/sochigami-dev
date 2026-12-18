@@ -191,8 +191,7 @@
         margin: 0;
       }
 
-      .pshadow {
-        opacity: 0;
+      .shadows {
         pointer-events: none;
       }
       .scene svg {
@@ -399,11 +398,6 @@
             <clipPath id="arch">
               <path class="cut" d="M46 1000V585A540 540 0 0 1 1126 585V1000Z" />
             </clipPath>
-            <radialGradient id="pshadow-fill">
-              <stop offset="0" stop-color="#2A2420" stop-opacity="0.3" />
-              <stop offset="0.55" stop-color="#2A2420" stop-opacity="0.16" />
-              <stop offset="1" stop-color="#2A2420" stop-opacity="0" />
-            </radialGradient>
             <clipPath id="sand-back"><use href="#hill-a" /><use href="#hill-b" /></clipPath>
             <clipPath id="sand-front"><use href="#hill-c" /></clipPath>
             <g id="crane">
@@ -416,6 +410,16 @@
                 <polygon class="cut" data-step="3" data-amp="0.9" points="-99,43 -42,12 -29,67" fill="#F4E6CC" />
               </g>
             </g>
+            <g id="crane-sil">
+              <g class="wing-up">
+                <polygon class="cut" data-step="3" data-amp="0.9" points="-70,-90 16,-7 -42,12" />
+              </g>
+              <polygon class="cut" data-step="3" data-amp="0.9" points="16,-7 50,-27 94,-19 46,-3 38,27" />
+              <polygon class="cut" data-step="3" data-amp="0.9" points="-42,12 16,-7 38,27 -29,67" />
+              <g class="wing-down">
+                <polygon class="cut" data-step="3" data-amp="0.9" points="-99,43 -42,12 -29,67" />
+              </g>
+            </g>
           </defs>
 
           <g clip-path="url(#arch)">
@@ -426,12 +430,12 @@
 
             <g class="fly far">
               <g class="bob">
-                <use href="#crane" transform="translate(930 150) scale(0.5)" />
+                <use id="crane-far" href="#crane" transform="translate(930 150) scale(0.5)" />
               </g>
             </g>
             <g class="fly">
               <g class="bob">
-                <use href="#crane" transform="translate(440 345)" />
+                <use id="crane-near" href="#crane" transform="translate(440 345)" />
               </g>
             </g>
 
@@ -440,8 +444,10 @@
               <polygon class="cut" points="437,598 500,645 460,700 276,710" fill="#BA7D89" />
               <path id="hill-b" class="cut" d="M420 760C520 610 700 480 880 475C980 472 1080 505 1230 570V1010H420Z" fill="#F29FB2" />
               <polygon class="cut" points="1045,512 1230,570 1230,745 672,760" fill="#BA7D89" />
-              <g clip-path="url(#sand-back)">
-                <ellipse class="pshadow" cx="-999" cy="-999" rx="62" ry="40" fill="url(#pshadow-fill)" />
+              <g class="shadows" clip-path="url(#sand-back)" fill="#2A2420" opacity="0.22">
+                <use class="sh" data-of="crane-far" data-scale="0.5" href="#crane-sil" transform="translate(-999 -999)" />
+                <use class="sh" data-of="crane-near" data-scale="1" href="#crane-sil" transform="translate(-999 -999)" />
+                <path class="sh" data-of="pointer" data-scale="1" d="M0 0V52L12 41L21 60L30 56L21 37H38Z" transform="translate(-999 -999)" />
               </g>
             </g>
             <g class="drift-front">
@@ -452,8 +458,10 @@
                 fill="#F29FB2"
               />
               <polygon class="cut" points="352,856 237,1010 -20,1010 -20,995" fill="#BA7D89" />
-              <g clip-path="url(#sand-front)">
-                <ellipse class="pshadow" cx="-999" cy="-999" rx="62" ry="40" fill="url(#pshadow-fill)" />
+              <g class="shadows" clip-path="url(#sand-front)" fill="#2A2420" opacity="0.22">
+                <use class="sh" data-of="crane-far" data-scale="0.5" href="#crane-sil" transform="translate(-999 -999)" />
+                <use class="sh" data-of="crane-near" data-scale="1" href="#crane-sil" transform="translate(-999 -999)" />
+                <path class="sh" data-of="pointer" data-scale="1" d="M0 0V52L12 41L21 60L30 56L21 37H38Z" transform="translate(-999 -999)" />
               </g>
             </g>
           </g>
@@ -524,51 +532,100 @@
         });
       })();
 
-      // Pointer shadow: light falls from the left (brand kit), so the shadow
-      // lands a little right of and below the pointer, only on the Sand hills.
+      // Shadows from the sun: the pointer and both cranes cast their shapes down
+      // onto the Sand hills, leaning away from the sun. The higher something is,
+      // the further and fainter its shadow. Nothing is drawn on the sky.
       (function () {
         var svg = document.querySelector('.scene svg');
         if (!svg || !window.DOMPoint) return;
-        var shadows = Array.prototype.slice.call(svg.querySelectorAll('.pshadow'));
+        var SUN = { x: 776, y: 256 };
         var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var OFFSET_X = 38, OFFSET_Y = 26; // in scene units
-        var target = null, cur = null, vis = 0, want = 0, raf = 0;
+
+        // Top edge of the Sand at each x, traced once from the hill outlines.
+        var X0 = -40, STEP = 4, N = Math.ceil(1300 / STEP);
+        var top = new Array(N).fill(Infinity);
+        ['hill-a', 'hill-b', 'hill-c'].forEach(function (id) {
+          var h = document.getElementById(id);
+          if (!h || !h.getTotalLength) return;
+          var len = h.getTotalLength();
+          for (var l = 0; l < len; l += 2) {
+            var p = h.getPointAtLength(l);
+            var i = Math.round((p.x - X0) / STEP);
+            if (i >= 0 && i < N && p.y < top[i]) top[i] = p.y;
+          }
+        });
+        for (var i = 1; i < N; i++) if (!isFinite(top[i])) top[i] = top[i - 1];
+        for (var j = N - 2; j >= 0; j--) if (!isFinite(top[j])) top[j] = top[j + 1];
+        function sandTop(x) {
+          return top[Math.max(0, Math.min(N - 1, Math.round((x - X0) / STEP)))];
+        }
+
+        var shadows = Array.prototype.slice.call(svg.querySelectorAll('.sh'));
+        var pointer = null, cur = null, vis = 0, want = 0;
+
+        function toScene(x, y) {
+          return new DOMPoint(x, y).matrixTransform(svg.getScreenCTM().inverse());
+        }
+        function centre(el) {
+          var r = el.getBoundingClientRect();
+          return toScene(r.left + r.width / 2, r.top + r.height / 2);
+        }
+        // Where an object at (x, y) casts its shadow on the Sand, in scene units.
+        function cast(o) {
+          var ground = sandTop(o.x);
+          var height = Math.max(0, ground - o.y);
+          var lean = Math.max(-1, Math.min(1, (o.x - SUN.x) / 600)); // away from the sun
+          var x = o.x + lean * (30 + 0.6 * height);
+          var y = Math.max(o.y, sandTop(x)) + 24 + 0.1 * height; // a little apart, into the Sand
+          return { x: x, y: y, lean: lean, fade: Math.max(0.45, 1 - height / 900) };
+        }
+
+        function tick() {
+          requestAnimationFrame(tick);
+          if (pointer) {
+            var k = reduce ? 1 : 0.18;
+            cur.x += (pointer.x - cur.x) * k;
+            cur.y += (pointer.y - cur.y) * k;
+          }
+          vis += (want - vis) * (reduce ? 1 : 0.12);
+          var from = {
+            pointer: cur ? toScene(cur.x, cur.y) : null,
+            'crane-near': centre(document.getElementById('crane-near')),
+            'crane-far': centre(document.getElementById('crane-far')),
+          };
+          var screen = svg.getScreenCTM();
+          shadows.forEach(function (el) {
+            var key = el.getAttribute('data-of');
+            var o = from[key];
+            var op = key === 'pointer' ? vis : 1;
+            if (!o || op < 0.01) {
+              el.style.opacity = 0;
+              return;
+            }
+            var c = cast(o);
+            // into this layer's own coordinates, since the hills drift
+            var p = new DOMPoint(c.x, c.y).matrixTransform(screen).matrixTransform(el.parentNode.getScreenCTM().inverse());
+            el.setAttribute(
+              'transform',
+              'translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ') skewX(' + (c.lean * 22).toFixed(1) + ') scale(' + el.getAttribute('data-scale') + ')'
+            );
+            el.style.opacity = (op * c.fade).toFixed(3);
+          });
+        }
 
         function move(e) {
-          target = { x: e.clientX, y: e.clientY };
-          if (!cur) cur = { x: target.x, y: target.y };
+          pointer = { x: e.clientX, y: e.clientY };
+          if (!cur) cur = { x: pointer.x, y: pointer.y };
           want = 1;
-          kick();
         }
         function leave() {
           want = 0;
-          kick();
-        }
-        function kick() {
-          if (!raf) raf = requestAnimationFrame(tick);
-        }
-        function tick() {
-          raf = 0;
-          var k = reduce ? 1 : 0.16;
-          cur.x += (target.x - cur.x) * k;
-          cur.y += (target.y - cur.y) * k;
-          vis += (want - vis) * (reduce ? 1 : 0.12);
-          shadows.forEach(function (el) {
-            var m = el.parentNode.getScreenCTM();
-            if (!m) return;
-            var p = new DOMPoint(cur.x, cur.y).matrixTransform(m.inverse());
-            el.setAttribute('cx', (p.x + OFFSET_X).toFixed(1));
-            el.setAttribute('cy', (p.y + OFFSET_Y).toFixed(1));
-            el.style.opacity = vis.toFixed(3);
-          });
-          // keep following while visible, since the hills drift under it
-          if (want || vis > 0.01) kick();
-          else shadows.forEach(function (el) { el.style.opacity = 0; });
         }
         svg.addEventListener('pointermove', move);
         svg.addEventListener('pointerdown', move);
         svg.addEventListener('pointerleave', leave);
         svg.addEventListener('pointercancel', leave);
+        requestAnimationFrame(tick);
       })();
     </script>
   </body>
