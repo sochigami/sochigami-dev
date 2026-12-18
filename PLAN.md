@@ -187,7 +187,7 @@ sochigami-dev/
 1. ~~Booking tool~~: **Zoho Bookings** (decided 17 Dec 2026).
 2. **Therapy details:** how many therapists; online, in person or both; paid, free or sliding scale?
 3. **Events:** free or paid; do they need registration?
-4. **Domain:** what is it, and should the main address be `www.` or the bare domain?
+4. ~~Domain~~: **www.sochigami.com** (bare domain redirects), verified for the sochigami GitHub org, HTTPS enforced (18 Dec 2026).
 5. ~~GitHub~~: **public repo `sochigami/sochigami-dev`** (decided 18 Dec 2026).
 6. **Assets:** can we get the logo, symbol and wordmark as SVGs, plus any photos for the moodboard?
 7. **Languages:** English only at launch, or Kannada/Hindi too?
